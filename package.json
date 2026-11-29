@@ -40,7 +40,8 @@
     "media": "electron tools/media.js && ffmpeg -y -loglevel error -i docs/media/banner.png -c:v libwebp -quality 88 docs/media/banner.webp && node -e \"require('fs').rmSync('docs/media/banner.png')\"",
     "gif": "vite build && electron . --shots --gif && ffmpeg -y -loglevel error -f rawvideo -pix_fmt bgra -s 960x623 -r 13 -i shots/gif/frames.bgra -vf \"split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle\" -loop 0 docs/media/demo.gif",
     "site:build": "vite build -c vite.site.config.js && node -e \"require('fs').copyFileSync('docs/media/social-preview.jpg', 'site-dist/social-preview.jpg')\"",
-    "site:preview": "npm run site:build && vite preview -c vite.site.config.js --port 5198 --strictPort"
+    "site:preview": "npm run site:build && vite preview -c vite.site.config.js --port 5198 --strictPort",
+    "site:deploy": "node tools/deploy-site.js"
   },
   "dependencies": {
     "koffi": "3.3.8",

@@ -42,6 +42,10 @@ Sound is the whole point, and it's subjective. If a switch sounds wrong, open a 
 
 `npm run shots` screenshots every page into `shots/`. `npm run gif` and `npm run media` rebuild the README demo, banner and social preview (they need ffmpeg). Commit only what lands in `docs/media/`.
 
+## Website
+
+The site in `site/` (GitHub Pages) uses the same sound engine as the app. `npm run site:preview` builds it and serves it at localhost:5198/thockyard/. `npm run site:deploy` publishes it to the `gh-pages` branch; maintainers can also run the **site** workflow from the Actions tab.
+
 ## Releases
 
 Bump `version` in `package.json`, add the changes to `CHANGELOG.md`, then tag `vX.Y.Z` and push the tag. GitHub Actions builds Windows, Linux and macOS installers and opens a draft release.
