@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>thockyard: free mechanical keyboard sounds for Windows, Linux and macOS</title>
+  <meta name="description" content="thockyard plays the sound of a real mechanical keyboard switch every time you press a key. 31 synthesized switches from deep thock to crisp clack, a forge to build your own, and Mechvibes pack support. Free and open source.">
+  <link rel="canonical" href="https://nirajkhetre.github.io/thockyard/">
+  <meta name="theme-color" content="#0c0d0f">
+  <link rel="icon" type="image/png" href="../build/icon.png">
+  <link rel="apple-touch-icon" href="../build/icon.png">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="thockyard">
+  <meta property="og:title" content="thockyard: mechanical keyboard sounds for any keyboard">
+  <meta property="og:description" content="31 synthesized switches, a forge to build your own, Mechvibes packs. Free and open source for Windows, Linux and macOS. Try it in your browser.">
+  <meta property="og:url" content="https://nirajkhetre.github.io/thockyard/">
+  <meta property="og:image" content="https://nirajkhetre.github.io/thockyard/social-preview.jpg">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="thockyard: mechanical keyboard sounds for any keyboard">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="thockyard: mechanical keyboard sounds for any keyboard">
+  <meta name="twitter:description" content="Free, open-source typing sounds for Windows, Linux and macOS. Try it in your browser.">
+  <meta name="twitter:image" content="https://nirajkhetre.github.io/thockyard/social-preview.jpg">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "thockyard",
+    "description": "A free, open-source app that plays mechanical keyboard switch sounds as you type, with 31 synthesized switches, a forge to build your own, per-app rules and Mechvibes pack support.",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Windows 10, Windows 11, macOS, Linux",
+    "softwareVersion": "0.1.0",
+    "url": "https://nirajkhetre.github.io/thockyard/",
+    "downloadUrl": "https://github.com/nirajkhetre/thockyard/releases/latest",
+    "codeRepository": "https://github.com/nirajkhetre/thockyard",
+    "license": "https://opensource.org/licenses/MIT",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "author": { "@type": "Person", "name": "Niraj Khetre", "url": "https://github.com/nirajkhetre" },
+    "screenshot": "https://nirajkhetre.github.io/thockyard/social-preview.jpg"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      { "@type": "Question", "name": "Does thockyard record what I type?", "acceptedAnswer": { "@type": "Answer", "text": "No. It receives key codes (which physical key went down) to pick a sound and count presses. It never turns them into text, never stores text, and makes no network requests." } },
+      { "@type": "Question", "name": "Does it work with a laptop keyboard?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Any keyboard and any layout. The sound plays through your speakers or headphones." } },
+      { "@type": "Question", "name": "Will people on my calls hear the clicks?", "acceptedAnswer": { "@type": "Answer", "text": "By default, no. When another app starts using the microphone, thockyard plays softly or goes silent until the call ends (Windows and Linux)." } },
+      { "@type": "Question", "name": "Can I use Mechvibes sound packs?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Import any Mechvibes pack folder, and export switches you build in the Forge as Mechvibes packs." } },
+      { "@type": "Question", "name": "Is thockyard free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. It is free and open source under the MIT license, with no account, subscription or tracking." } }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <div class="mat"></div>
+
+  <header class="top">
+    <a class="brand" href="./" aria-label="thockyard home">
+      <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect x="3" y="8" width="34" height="29" rx="9" fill="#0b0b0c"/><rect x="3" y="3" width="34" height="30" rx="9" fill="var(--led)" stroke="#0b0b0c" stroke-width="2.5"/><rect x="17.5" y="9.5" width="5" height="15" rx="1.6" fill="#0b0b0c"/><rect x="12.5" y="14.5" width="15" height="5" rx="1.6" fill="#0b0b0c"/></svg>
+      <span>thockyard</span>
+    </a>
+    <nav>
+      <a href="#try">Try it</a>
+      <a href="#features">Features</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://github.com/nirajkhetre/thockyard">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="copy">
+        <p class="eyebrow">Free · open source · Windows · Linux · macOS</p>
+        <h1>Mechanical keyboard sounds for <em>any</em> keyboard</h1>
+        <p class="lede">thockyard plays the sound of a real mechanical switch every time you press a key, on the laptop or membrane keyboard you already have. Thirty-one switches, from deep thock to crisp clack, all synthesized from their parts. Or build your own.</p>
+        <div class="ctas">
+          <a class="cap accent big" href="https://github.com/nirajkhetre/thockyard/releases/latest">Download thockyard</a>
+          <a class="cap big" href="#try">Hear it first</a>
+        </div>
+        <p class="fine">No account, no subscription, no tracking. MIT licensed.</p>
+      </div>
+      <img class="shot" src="../docs/media/board.webp" width="1200" height="779" alt="The thockyard app: a dot-matrix display reading Butterscotch, a rotary volume knob, an exploded switch diagram and a tone pad">
+    </section>
+
+    <section id="try" class="tester plate">
+      <div class="oled screen">
+        <div class="row"><span class="eyebrow">Now playing</span><span class="grow"></span><span class="eyebrow" id="fam">Signature</span></div>
+        <div class="name" id="name">Butterscotch</div>
+        <div class="row stats"><span><b id="wpm">0</b> wpm</span><span id="hint">Type anything. Every key is synthesized live in your browser.</span></div>
+      </div>
+      <div class="picker" id="picker" role="radiogroup" aria-label="Switch"></div>
+      <div class="row controls">
+        <label class="slider">Thock<input id="tone" type="range" min="-1" max="1" step="0.05" value="0" aria-label="Thock to clack">Clack</label>
+        <label class="slider">Volume<input id="vol" type="range" min="0" max="1" step="0.01" value="0.7" aria-label="Volume"></label>
+      </div>
+      <div class="kb" id="kb" aria-hidden="true"></div>
+      <p class="fine center">This is the same sound engine as the app. The app also plays in every other program, so you hear it in your editor, browser and chat.</p>
+    </section>
+
+    <section id="features" class="features">
+      <h2>Everything you'd want from a keyboard sound app, and a few things you wouldn't expect</h2>
+      <article class="plate">
+        <img src="../docs/media/switches.webp" loading="lazy" width="1200" height="779" alt="Switch library laid out like a switch tester">
+        <div><h3>31 switches, all synthesized</h3><p>Signature thock builds, linears, tactiles, clickies, silent switches and vintage boards, down to a buckling spring and a typewriter whose return key rings the bell. Each press has its own crack, thud and release, and big keys rattle like they have stabilizers.</p></div>
+      </article>
+      <article class="plate">
+        <img src="../docs/media/forge-navy.webp" loading="lazy" width="1200" height="779" alt="The Forge: build a switch from stem, housing, plate, mount, case and keycaps">
+        <div><h3>Build your own in the Forge</h3><p>Pick the stem, housing, plate, mount, case and keycaps, then set the spring, lube and foam. Each change moves the sound the way it would on a real board. Share the result as a one-line code, or export it as a Mechvibes pack.</p></div>
+      </article>
+      <article class="plate">
+        <img src="../docs/media/rules.webp" loading="lazy" width="1200" height="779" alt="Rules for calls, apps, quiet hours, full-screen apps and headphones">
+        <div><h3>Polite by default</h3><p>When another app opens your microphone, thockyard drops to a whisper until the call ends. Pick a different switch for each app, set quiet hours, step aside for full-screen games and films, or play only through headphones.</p></div>
+      </article>
+      <article class="plate">
+        <img src="../docs/media/fingerprint.webp" loading="lazy" width="1200" height="779" alt="Typing stats with a keyboard heatmap">
+        <div><h3>Your typing fingerprint</h3><p>Presses, top speed, time in the zone, a heatmap of your keyboard and your day hour by hour. It counts which keys and how often, never what you typed, and it all stays on your computer.</p></div>
+      </article>
+      <article class="plate">
+        <img src="../docs/media/weather.webp" loading="lazy" width="1200" height="779" alt="Living weather soundscapes: rain, ocean, fire, night, vinyl, brown noise">
+        <div><h3>Extras: living weather and Score</h3><p>Rain, ocean, fire, night, vinyl and brown noise that follow your pace, and a music layer that turns your typing into notes in tune with a soft chord.</p></div>
+      </article>
+      <article class="plate">
+        <img src="../docs/media/finishes.webp" loading="lazy" width="1200" height="779" alt="Six case finishes: Graphite, Silver, E-White, Navy and Brass, Lilac, Moss">
+        <div><h3>Mechvibes in, Mechvibes out</h3><p>Hundreds of community Mechvibes sound packs play in thockyard as they are. Plus six case finishes, a tray menu, spatial audio, mouse clicks and global hotkeys.</p></div>
+      </article>
+    </section>
+
+    <section id="faq" class="faq">
+      <h2>Questions</h2>
+      <details class="plate"><summary>Does thockyard record what I type?</summary><p>No. It receives key codes (which physical key went down) to pick a sound and count presses. It never turns them into text, never stores text, and the app makes no network requests at all.</p></details>
+      <details class="plate"><summary>Does it work with a laptop keyboard?</summary><p>Yes. Any keyboard and any layout. The sound plays through your speakers or headphones.</p></details>
+      <details class="plate"><summary>Will people on my calls hear the clicks?</summary><p>By default, no. When another app starts using the microphone, thockyard plays softly or goes silent until the call ends. Call detection works on Windows and Linux; macOS is coming.</p></details>
+      <details class="plate"><summary>Can I use Mechvibes sound packs?</summary><p>Yes. Import any Mechvibes pack folder in Settings. Switches you build in the Forge export as Mechvibes packs too.</p></details>
+      <details class="plate"><summary>Does it work on Linux Wayland?</summary><p>Yes, after one step: add yourself to the input group with <code>sudo usermod -aG input $USER</code> and log in again. Until then it hears X11 apps only.</p></details>
+      <details class="plate"><summary>Is it really free?</summary><p>Yes. thockyard is open source under the MIT license, with no account, no subscription and no tracking.</p></details>
+    </section>
+
+    <section class="cta plate">
+      <h2>Make your keyboard sound expensive</h2>
+      <div class="ctas"><a class="cap accent big" href="https://github.com/nirajkhetre/thockyard/releases/latest">Download for free</a><a class="cap big" href="https://github.com/nirajkhetre/thockyard">Star on GitHub</a></div>
+    </section>
+  </main>
+
+  <footer>
+    <span>thockyard is open source under the MIT license.</span>
+    <a href="https://github.com/nirajkhetre/thockyard">Source</a>
+    <a href="https://github.com/nirajkhetre/thockyard/releases">Releases</a>
+    <a href="https://github.com/nirajkhetre/thockyard/issues">Report a sound</a>
+  </footer>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

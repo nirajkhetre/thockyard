@@ -1,0 +1,11 @@
+name: Idea
+description: A feature, a switch, a finish, anything.
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      description: What would it let you do that you can't today?
+    validations:
+      required: true

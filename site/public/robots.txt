@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://nirajkhetre.github.io/thockyard/sitemap.xml

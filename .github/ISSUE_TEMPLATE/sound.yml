@@ -1,0 +1,34 @@
+name: Sound feedback
+description: A switch doesn't sound right, or you want one that sounds like a real board you know.
+labels: [sound]
+body:
+  - type: input
+    id: switch
+    attributes:
+      label: Which switch?
+      placeholder: Butterscotch, or a Forge share code
+    validations:
+      required: true
+  - type: dropdown
+    id: issue
+    attributes:
+      label: What's off?
+      multiple: true
+      options:
+        - Too sharp or harsh
+        - Too dull or muffled
+        - Too quiet or too loud
+        - Rings or sounds like a tone
+        - Space bar or big keys sound wrong
+        - Release (key up) sounds wrong
+        - Sounds fake in some other way
+  - type: textarea
+    id: details
+    attributes:
+      label: Tell us more
+      description: What does it sound like, and what should it sound like? A link to a recording of the real switch helps a lot.
+  - type: input
+    id: output
+    attributes:
+      label: Speakers or headphones
+      placeholder: Laptop speakers, Sony WH-1000XM5, ...
