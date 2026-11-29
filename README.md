@@ -84,9 +84,9 @@ Get the installer for your system from **[Releases](https://github.com/nirajkhet
 
 | System | File | First launch |
 |---|---|---|
-| **Windows** 10 and 11 | `thockyard-setup-x.y.z-x64.exe` (or `-arm64`), or the portable `.exe` | The build isn't code-signed yet, so SmartScreen asks once: **More info → Run anyway**. |
-| **Linux** | `.AppImage`, `.deb` or `.rpm` | Works on X11 out of the box. On Wayland, see the FAQ. |
-| **macOS** 12+ | `.dmg` for Apple silicon or Intel | Not notarized yet: right-click the app → **Open**. Then allow it in **System Settings → Privacy & Security → Accessibility** so it can hear keys in other apps. |
+| **Windows** 10 and 11 | `thockyard-setup-0.1.0-x64.exe`, or the portable `thockyard-portable-0.1.0.exe` | The build isn't code-signed yet, so SmartScreen asks once: **More info → Run anyway**. |
+| **Linux** | Installers (`.AppImage`, `.deb`, `.rpm`) come in the next release. For now, [build from source](#build-from-source). | Works on X11 out of the box. On Wayland, see the FAQ. |
+| **macOS** 12+ | A `.dmg` comes in the next release. For now, [build from source](#build-from-source). | Allow thockyard in **System Settings → Privacy & Security → Accessibility** so it can hear keys in other apps. |
 
 thockyard lives in the tray (the menu bar on a Mac). Closing the window keeps the sound playing; quit from the tray menu.
 
