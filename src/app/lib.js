@@ -21,10 +21,6 @@ export function allSwitches(s) {
 
 export const partName = (k, id) => PARTS[k]?.options.find((o) => o.id === id)?.name || id;
 
-export function partChips(parts) {
-  const p = { ...DEFAULT_PARTS, ...parts };
-  return [['Stem', partName('stem', p.stem)], ['Housing', partName('housing', p.housing)], ['Plate', partName('plate', p.plate)], ['Mount', partName('mount', p.mount)], ['Case', partName('case', p.case)], ['Caps', `${partName('caps', p.caps)} ${partName('profile', p.profile)}`]];
-}
 
 export const grams = (spring) => `${Math.round(35 + spring * 45)} g`;
 export const familyName = (f) => ({ signature: 'Signature', linear: 'Linear', tactile: 'Tactile', clicky: 'Clicky', silent: 'Silent', vintage: 'Vintage', playful: 'Just for fun', forged: 'Forged', pack: 'Pack' }[f] || f);

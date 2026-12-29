@@ -1,108 +1,57 @@
-import { LedCap, Segmented } from '../kit.jsx';
+import { useEffect, useState } from 'react';
+import { Row, Seg, Sw, Words, useCast } from '../kit.jsx';
 import { SWITCHES } from '../../engine/switches.js';
+import { capSound } from './Board.jsx';
 
-const LEVELS = [{ id: 'keep', name: 'Keep playing' }, { id: 'softer', name: 'Softer' }, { id: 'mute', name: 'Silent' }];
+const LEVELS = [{ id: 'keep', name: 'Keep' }, { id: 'softer', name: 'Softer' }, { id: 'mute', name: 'Silent' }];
+const TABS = [{ id: 'quiet', name: 'When to be quiet' }, { id: 'apps', name: 'App by app' }, { id: 'keys', name: 'Shortcuts' }];
 
-export default function Rules({ s, set, status }) {
+export default function Rules({ on, s, set, status, stage, cast }) {
+  const [tab, setTab] = useState('quiet');
+  useCast(on, cast, capSound(s));
+  useEffect(() => { if (on) stage?.go('rules'); }, [on, stage]);
   const r = s.rules;
-  const setRule = (patch) => set({ rules: patch });
+  const put = (patch) => set({ rules: patch });
   const setApp = (id, value) => {
     const apps = { ...r.apps };
     if (value === 'default') delete apps[id];
     else if (value === 'silent') apps[id] = { mode: 'silent' };
     else apps[id] = { mode: 'switch', switchId: value };
-    set({ rules: { apps } });
+    put({ apps });
   };
-  const apps = s.recentApps.length ? s.recentApps : [];
-  const isMac = window.thock?.platform === 'darwin';
-
-  return (
-    <div className="page">
-      <div className="head rise">
-        <div className="grow">
-          <h1 className="display">Rules</h1>
-          <p>When to play, what to play and when to step aside. thockyard checks which app is in front and whether something is using your microphone. It never reads what's on screen.</p>
-        </div>
-      </div>
-
-      <div className="two">
-        <section className="plate rise" style={{ '--i': 1, display: 'grid', gap: 14, alignContent: 'start' }}>
-          <h3>When you're on a call</h3>
-          <p className="sub" style={{ margin: 0 }}>When another app opens the microphone, thockyard can keep going, drop to a whisper, or go quiet until the call ends.</p>
-          <Segmented size="small" options={LEVELS} value={r.call} onChange={(v) => setRule({ call: v })} />
-          <span className="rule-status"><span className={`led ${status.mic?.length ? 'on' : ''}`} />
-            {!status.micSupported ? 'Call detection is not available on this system yet' : status.mic?.length ? `${status.mic.join(', ')} ${status.mic.length > 1 ? 'are' : 'is'} using the mic` : 'No call right now'}</span>
-        </section>
-
-        <section className="plate rise" style={{ '--i': 2, display: 'grid', gap: 14, alignContent: 'start' }}>
-          <div className="row"><h3 className="grow">Quiet hours</h3></div>
-          <LedCap on={r.quiet.enabled} label="Every day" note="Between these two times, even past midnight" onChange={(v) => setRule({ quiet: { enabled: v } })} />
-          <div className="times">
-            <label className="field"><input type="time" value={r.quiet.from} onChange={(e) => setRule({ quiet: { from: e.target.value } })} /></label>
-            <span className="sub">to</span>
-            <label className="field"><input type="time" value={r.quiet.to} onChange={(e) => setRule({ quiet: { to: e.target.value } })} /></label>
-          </div>
-          <Segmented size="small" options={LEVELS.slice(1)} value={r.quiet.mode} onChange={(v) => setRule({ quiet: { mode: v } })} />
-        </section>
-      </div>
-
-      <section className="plate rise" style={{ '--i': 3 }}>
-        <div className="row" style={{ marginBottom: 6 }}>
-          <h3 className="grow">A different sound for every app</h3>
-          {status.app && <span className="sticker plain">In front: {status.app.name}</span>}
-        </div>
-        <p className="sub" style={{ marginTop: 4 }}>Apps show up here once you've used them. Give your editor something crisp, your notes something soft, and silence the ones that should stay silent.</p>
-        <div className="apps">
-          {!apps.length && <p className="sub">Use a few apps and they'll appear here.</p>}
-          {apps.map((a) => {
-            const rule = r.apps[a.id];
-            const value = !rule ? 'default' : rule.mode === 'silent' ? 'silent' : rule.switchId;
-            return (
-              <div className="app-row" key={a.id}>
-                <span className="app-badge" style={status.app?.id === a.id ? { background: 'var(--accent)', color: 'var(--accent-ink)' } : undefined}>{a.name.slice(0, 1).toUpperCase()}</span>
-                <div><b>{a.name}</b> <span className="sub mono" style={{ fontSize: 10.5 }}>{a.id}</span></div>
-                <label className="field">
-                  <select value={value} onChange={(e) => setApp(a.id, e.target.value)}>
-                    <option value="default">Your main switch</option>
-                    <option value="silent">Silent here</option>
-                    {s.forged.length > 0 && <optgroup label="Yours">{s.forged.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</optgroup>}
-                    <optgroup label="Library">{SWITCHES.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</optgroup>
-                  </select>
-                </label>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      <div className="two">
-        <section className="plate rise" style={{ '--i': 4, display: 'grid', gap: 14, alignContent: 'start' }}>
-          <h3>Full-screen apps</h3>
-          <p className="sub" style={{ margin: 0 }}>Games and films usually want the room to themselves.</p>
-          <Segmented size="small" options={LEVELS} value={r.fullscreen} onChange={(v) => setRule({ fullscreen: v })} />
-        </section>
-        <section className="plate rise" style={{ '--i': 5, display: 'grid', gap: 14, alignContent: 'start' }}>
-          <h3>Headphones only</h3>
-          <LedCap on={r.headphonesOnly} label="Only with headphones" note="Silent through speakers, so nobody else has to hear it" onChange={(v) => setRule({ headphonesOnly: v })} />
-          <span className="rule-status"><span className={`led ${status.headphones ? 'on' : ''}`} />{status.output ? `Playing through ${status.output}` : 'Output device unknown'}</span>
-        </section>
-      </div>
-
-      <section className="plate rise" style={{ '--i': 6 }}>
-        <h3 style={{ marginBottom: 14 }}>Shortcuts that work anywhere</h3>
-        <div className="two" style={{ gap: 12 }}>
-          {[
-            ['Hush, or bring it back', 'K'],
-            ['Next favourite switch', ']'],
-            ['Previous favourite switch', '['],
-          ].map(([what, key]) => (
-            <div className="row" key={what}>
-              <span className="combo"><span className="kbd">{isMac ? '⌘' : 'Ctrl'}</span><span className="kbd">{isMac ? '⌥' : 'Alt'}</span><span className="kbd">{key}</span></span>
-              <span>{what}</span>
-            </div>
-          ))}
-        </div>
-      </section>
+  const mac = window.thock?.platform === 'darwin';
+  const mic = status.mic || [];
+  const text = {
+    quiet: 'When to step aside. thockyard only checks which app is in front and whether something is using your microphone.',
+    apps: 'Something crisp for your editor, something soft for your notes, nothing at all where it should be quiet.',
+    keys: 'These work anywhere, even while thockyard is out of sight.',
+  }[tab];
+  return (<>
+    <Words title="Rules">{text}</Words>
+    <div className="list" key={tab} style={{ top: 214, '--n': 1 }}>
+      {tab === 'quiet' && <>
+        <Row name="On a call" live={mic.length > 0} note={!status.micSupported ? 'Calls can\'t be noticed on this system yet' : mic.length ? `${mic.join(', ')} ${mic.length > 1 ? 'are' : 'is'} using the microphone` : 'No call right now'}><Seg small label="On a call" options={LEVELS} value={r.call} onChange={(v) => put({ call: v })} /></Row>
+        <Row n={1} name="In full-screen apps" note="Games and films"><Seg small label="In full-screen apps" options={LEVELS} value={r.fullscreen} onChange={(v) => put({ fullscreen: v })} /></Row>
+        <Row n={2} name="Quiet hours" note="Every day, even past midnight"><Sw label="Quiet hours" on={r.quiet.enabled} onChange={(v) => put({ quiet: { enabled: v } })} /></Row>
+        {r.quiet.enabled && <Row name={<><input type="time" aria-label="From" value={r.quiet.from} onChange={(e) => put({ quiet: { from: e.target.value } })} />to<input type="time" aria-label="To" value={r.quiet.to} onChange={(e) => put({ quiet: { to: e.target.value } })} /></>}><Seg small label="During quiet hours" options={LEVELS.slice(1)} value={r.quiet.mode} onChange={(v) => put({ quiet: { mode: v } })} /></Row>}
+        <Row n={3} name="Only with headphones" live={!!status.headphones} note={status.output ? `Playing through ${status.output.replace(/^\w+ \((.+?)\)( \(.+\))?$/, '$1')}` : 'Silent through speakers'}><Sw label="Only with headphones" on={r.headphonesOnly} onChange={(v) => put({ headphonesOnly: v })} /></Row>
+      </>}
+      {tab === 'apps' && (s.recentApps.length ? s.recentApps.map((a, i) => {
+        const rule = r.apps[a.id];
+        const value = !rule ? 'default' : rule.mode === 'silent' ? 'silent' : rule.switchId;
+        return (
+          <Row key={a.id} n={i} name={a.name} live={status.app?.id === a.id} note={a.id}>
+            <span className="pick low"><select aria-label={`Sound in ${a.name}`} value={value} onChange={(e) => setApp(a.id, e.target.value)}>
+              <option value="default">Your main switch</option><option value="silent">Silent</option>
+              {s.forged.length > 0 && <optgroup label="Yours">{s.forged.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</optgroup>}
+              <optgroup label="Library">{SWITCHES.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</optgroup>
+            </select></span>
+          </Row>);
+      }) : <Row name="No apps yet" note="Use a few and they'll appear here." />)}
+      {tab === 'keys' && [['Hush, or bring it back', 'K'], ['Next switch on your board', ']'], ['The one before', '[']].map(([what, key], i) => (
+        <Row key={key} n={i} name={what}><span className="keys"><kbd>{mac ? '⌘' : 'Ctrl'}</kbd><kbd>{mac ? '⌥' : 'Alt'}</kbd><kbd>{key}</kbd></span></Row>
+      ))}
     </div>
-  );
+    <div className="dock" style={{ '--n': 2 }}><Seg label="Rules" options={TABS} value={tab} onChange={setTab} /></div>
+  </>);
 }

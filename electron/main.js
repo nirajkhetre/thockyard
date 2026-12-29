@@ -10,6 +10,7 @@ import { watchMic } from './mic.js';
 import { Pace, Ledger } from '../src/shared/pace.js';
 import { DEFAULTS, merge, JsonFile } from './store.js';
 import { SWITCH_MAP, SWITCHES, DEFAULT_SWITCH } from '../src/engine/switches.js';
+import { colorway } from '../src/shared/colorways.js';
 import { isPrintable, classOf, keyHash, BOARD } from '../src/shared/keys.js';
 import { buildBank, VARIANTS } from '../src/engine/bank.js';
 import { encodeWav } from '../src/engine/wav.js';
@@ -24,9 +25,6 @@ const START_HIDDEN = process.argv.includes('--hidden');
 const IS_MAC = process.platform === 'darwin';
 
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
-// A tray app should be light: software compositing saves ~100 MB on Windows and Linux.
-// macOS keeps the GPU for smooth window animations. THOCK_GPU=1 turns it back on.
-if (!IS_MAC && !process.env.THOCK_GPU) app.disableHardwareAcceleration();
 app.commandLine.appendSwitch('disable-renderer-backgrounding');
 if (SHOTS) app.setPath('userData', path.join(os.tmpdir(), 'thockyard-shots'));
 if (process.platform === 'win32') app.setAppUserModelId('io.github.nirajkhetre.thockyard');
@@ -51,7 +49,11 @@ if ((savedSettings.v || 1) < 2) {
   settings.island = false;
   settings.favorites = settings.favorites.filter((id) => SWITCH_MAP.get(id)?.family !== 'playful');
   if (SWITCH_MAP.get(settings.switchId)?.family === 'playful') settings.switchId = DEFAULT_SWITCH;
-  settings.v = 2;
+}
+// v3: the board comes in colours. Graphite was only ever the default, so it moves to the new one.
+if ((savedSettings.v || 1) < 3) {
+  if (settings.colorway === 'graphite') settings.colorway = DEFAULTS.colorway;
+  settings.v = 3;
   settingsFile.later(settings);
 }
 const ledger = new Ledger(statsFile.read());
@@ -112,7 +114,7 @@ function createWindow(section) {
     return win;
   }
   win = new BrowserWindow({
-    width: 1220, height: 800, minWidth: 1040, minHeight: 700, show: false, backgroundColor: '#0c0d0f',
+    width: 1220, height: 800, minWidth: 1040, minHeight: 700, show: false, backgroundColor: colorway(settings.colorway).room,
     title: 'thockyard', icon: iconPath,
     frame: IS_MAC, titleBarStyle: IS_MAC ? 'hiddenInset' : undefined, trafficLightPosition: { x: 18, y: 20 },
     webPreferences: { preload, sandbox: true, contextIsolation: true, spellcheck: false },
@@ -589,7 +591,7 @@ app.whenReady().then(() => {
     status.inputError = input.error;
     if (DEBUG) console.log(`[input] backend=${input.backend} error=${input.error}`);
     watchers();
-  }
+  } else status.micSupported = true; // the pictures show Rules as it is on Windows and Linux
   setInterval(liveTick, 200);
   setInterval(() => { if (ledger.dirty) { ledger.dirty = false; ledger.prune(); statsFile.write(ledger.data); } }, 20000);
 

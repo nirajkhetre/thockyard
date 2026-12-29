@@ -1,6 +1,6 @@
 // Settings a fresh install starts with.
 export const DEFAULTS = {
-  v: 2,
+  v: 3,
   enabled: true,
   volume: 0.7,
   switchId: 'butterscotch',
@@ -11,7 +11,7 @@ export const DEFAULTS = {
   mouse: true,
   scroll: false,
   island: false,
-  colorway: 'graphite',
+  colorway: 'butter',
   favorites: ['butterscotch', 'deep-cocoa', 'marble-run', 'brown-bag', 'bluebird', 'typewriter'],
   forged: [],
   packs: [],

@@ -1,140 +1,119 @@
-// Controls, all built like the things on a keyboard enthusiast's desk.
-import { useRef, useState, useEffect } from 'react';
-import { BOARD, MODS } from '../shared/keys.js';
+// The controls. They all move the way a key does: down a little, then back.
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-export function Cap({ children, kind = '', size = '', className = '', ...rest }) {
-  return <button type="button" className={`cap ${kind} ${size} ${className}`} {...rest}>{children}</button>;
-}
+const stroke = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' };
+export const Icon = {
+  min: () => <svg viewBox="0 0 11 11" {...stroke} strokeWidth="1.2"><path d="M1 5.5h9" /></svg>,
+  max: () => <svg viewBox="0 0 11 11" {...stroke} strokeWidth="1.2"><rect x="1.2" y="1.2" width="8.6" height="8.6" rx="2" /></svg>,
+  close: () => <svg viewBox="0 0 11 11" {...stroke} strokeWidth="1.2"><path d="m1.2 1.2 8.6 8.6m0-8.6L1.2 9.8" /></svg>,
+  back: () => <svg viewBox="0 0 8 13" {...stroke}><path d="M6.5 1.5l-5 5 5 5" /></svg>,
+  dice: () => <svg viewBox="0 0 18 18" {...stroke}><path d="M15.5 9A6.5 6.5 0 1 1 13 3.9M13.4 1v3.2h-3.2" /></svg>,
+};
 
-/** A rotary knob, like the encoder on a custom board: drag, scroll or use the arrow keys. */
-export function Knob({ value, onChange, label, size = 92 }) {
-  const from = useRef(null);
-  const clamp = (v) => Math.round(Math.max(0, Math.min(1, v)) * 100) / 100;
+/** A keycap over its board. It goes down when a key does. */
+export function Logo({ size = 26 }) {
   return (
-    <div className="knob-wrap">
-      <div className="knob" role="slider" tabIndex={0} aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value * 100)}
-        style={{ width: size, height: size, '--v': value, '--a': `${-135 + value * 270}deg` }}
-        onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); from.current = { x: e.clientX, y: e.clientY, v: value }; }}
-        onPointerMove={(e) => { const f = from.current; if (f) onChange(clamp(f.v + (f.y - e.clientY + e.clientX - f.x) / 220)); }}
-        onPointerUp={() => { from.current = null; }}
-        onWheel={(e) => onChange(clamp(value - Math.sign(e.deltaY) * 0.04))}
-        onKeyDown={(e) => { const d = { ArrowUp: 0.05, ArrowRight: 0.05, ArrowDown: -0.05, ArrowLeft: -0.05 }[e.key]; if (d) { e.preventDefault(); onChange(clamp(value + d)); } }}>
-        <div className="knob-cap"><i /></div>
-      </div>
-      <span className="eyebrow">{label} <span className="knob-val">{Math.round(value * 100)}</span></span>
-    </div>
+    <svg className="logo" width={size} height={size} viewBox="0 0 28 28" aria-hidden="true">
+      <path className="lcap" d="M4.7 14.2 7.4 5.6A3.6 3.6 0 0 1 10.8 3h6.4a3.6 3.6 0 0 1 3.4 2.6l2.7 8.6A2.2 2.2 0 0 1 21.2 17H6.8a2.2 2.2 0 0 1-2.1-2.8Z" />
+      <rect x="2.5" y="21" width="23" height="4.4" rx="2.2" />
+    </svg>
   );
 }
 
-/** A keycap with an LED: the on/off switches. */
-export function LedCap({ on, label, note, onChange }) {
-  return (
-    <Cap className={`toggle-cap ${on ? 'on' : ''}`} onClick={() => onChange(!on)} aria-pressed={on}>
-      <span className="top"><span>{label}</span><span className={`led ${on ? 'on' : ''}`} /></span>
-      {note && <small>{note}</small>}
-    </Cap>
-  );
-}
-
-export function Slider({ value, onChange, min = 0, max = 1, step = 0.01, left, right, label, format }) {
-  const p = ((value - min) / (max - min)) * 100;
-  return (
-    <label className="slider">
-      {(label || left || right) && (
-        <span className="labels">
-          <span>{label ? <b>{label}</b> : left}</span>
-          <span>{format ? format(value) : right}</span>
-        </span>
-      )}
-      <input type="range" min={min} max={max} step={step} value={value} style={{ '--p': `${p}%` }}
-        onChange={(e) => onChange(parseFloat(e.target.value))} />
-      {label && (left || right) && <span className="labels"><span>{left}</span><span>{right}</span></span>}
-    </label>
-  );
-}
-
-export function Segmented({ options, value, onChange, size = '' }) {
-  return (
-    <div className="seg" role="radiogroup">
-      {options.map((o) => (
-        <Cap key={String(o.id)} size={size} className={o.id === value ? 'on' : ''} role="radio" aria-checked={o.id === value}
-          title={o.note || ''} onClick={() => onChange(o.id)}>{o.name}</Cap>
-      ))}
-    </div>
-  );
-}
-
-const ACCENT = new Set([1, 28]);
-
-/** The on-screen board. `lit` lights pressed keys, `heat` (code -> 0..1) colours a heatmap. */
-export function Keyboard({ lit, heat, small = false, onKey }) {
-  return (
-    <div className={`kb ${small ? 'small' : ''}`}>
-      {BOARD.map((row, r) => (
-        <div className="krow" key={r}>
-          {row.map(([code, label, w = 1]) => {
-            const h = heat ? heat[code] || 0 : null;
-            const cls = ['key', MODS.has(code) || code === 14 || code > 3600 ? 'mod' : '', ACCENT.has(code) && !heat ? 'acc' : '', lit?.has(code) ? 'down' : '', h != null ? 'heat' : ''].join(' ');
-            return (
-              <div key={code} className={cls} style={{ '--w': w, ...(h != null ? { '--h': `${Math.round(h * 100)}%` } : {}) }}
-                onPointerDown={onKey ? () => onKey(code, true) : undefined}
-                onPointerUp={onKey ? () => onKey(code, false) : undefined}
-                onPointerLeave={onKey ? (e) => { if (e.buttons) onKey(code, false); } : undefined}
-                title={h != null ? `${label || 'space'}` : undefined}>
-                {label}
-              </div>
-            );
-          })}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-/** Drag the dot: left thock, right clack, up open, down felt. */
-export function TonePad({ x, y, onChange }) {
-  const ref = useRef(null);
-  const [drag, setDrag] = useState(false);
-  const move = (e) => {
-    const r = ref.current.getBoundingClientRect();
-    const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
-    const ny = Math.max(-1, Math.min(1, -(((e.clientY - r.top) / r.height) * 2 - 1)));
-    onChange(Math.round(nx * 100) / 100, Math.round(ny * 100) / 100);
+/** One choice out of a few. The thumb slides under the one you pick. */
+export function Seg({ options, value, onChange, small = false, label, onHover }) {
+  const box = useRef(null);
+  const [thumb, setThumb] = useState(null);
+  const at = options.findIndex((o) => o.id === value);
+  useLayoutEffect(() => {
+    const measure = () => { const b = box.current?.querySelectorAll('button')[at]; setThumb(b ? { x: b.offsetLeft, w: b.offsetWidth } : null); };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(box.current);
+    document.fonts?.ready.then(measure);
+    return () => ro.disconnect();
+  }, [at, options.map((o) => o.name).join()]);
+  useEffect(() => { box.current?.querySelectorAll('button')[at]?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); }, [at]);
+  const onKeyDown = (e) => {
+    const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    const n = (Math.max(0, at) + d + options.length) % options.length;
+    onChange(options[n].id);
+    box.current.querySelectorAll('button')[n].focus();
   };
   return (
-    <div ref={ref} className={`pad ${drag ? 'drag' : ''}`} style={{ '--px': `${(x + 1) * 50}%`, '--py': `${(1 - y) * 50}%` }}
-      onPointerDown={(e) => { ref.current.setPointerCapture(e.pointerId); setDrag(true); move(e); }}
-      onPointerMove={(e) => drag && move(e)}
-      onPointerUp={() => setDrag(false)}
-      onDoubleClick={() => onChange(0, 0)}>
-      <span className="edge l">thock</span><span className="edge r">clack</span>
-      <span className="edge t">open</span><span className="edge b">felt</span>
-      <span className="dot" />
+    <div className={`seg ${small ? 'small' : ''}`} role="radiogroup" aria-label={label} ref={box} onKeyDown={onKeyDown}>
+      <i className="thumb" style={thumb ? { width: thumb.w, transform: `translateX(${thumb.x}px)` } : { opacity: 0 }} />
+      {options.map((o, i) => (
+        <button key={String(o.id)} type="button" role="radio" aria-checked={i === at} tabIndex={i === Math.max(0, at) ? 0 : -1}
+          onPointerEnter={onHover ? () => onHover(o.id) : undefined} onClick={() => onChange(o.id)}>
+          {o.dot && <i className="dot" style={{ background: o.dot }} />}<span>{o.name}</span>
+        </button>
+      ))}
     </div>
   );
 }
+
+export const Sw = ({ on, onChange, label }) => <input type="checkbox" role="switch" className="sw" checked={!!on} aria-label={label} onChange={(e) => onChange(e.target.checked)} />;
+
+export function Range({ value, onChange, label, min = 0, max = 1, step = 0.01, wide = false, text }) {
+  return (
+    <input type="range" className={wide ? 'wide' : ''} min={min} max={max} step={step} value={value} aria-label={label} aria-valuetext={text}
+      style={{ '--p': `${((value - min) / (max - min)) * 100}%` }} onChange={(e) => onChange(parseFloat(e.target.value))} />
+  );
+}
+
+/** A line of a list: words on the left, one control on the right. */
+export function Row({ name, note, children, n = 0, live }) {
+  return (
+    <div className="row" style={{ '--n': n }}>
+      <div><b>{live != null && <i className={`lamp ${live ? 'on' : ''}`} />}{name}</b>{note && <small>{note}</small>}</div>
+      <div className="ctl">{children}</div>
+    </div>
+  );
+}
+
+/** Headline letters are keys too: a new word goes down as the old and comes up as the new. */
+export function Headline({ children, quick = false }) {
+  const text = String(children ?? '');
+  const [shown, setShown] = useState(text);
+  const [leaving, setLeaving] = useState(false);
+  useEffect(() => {
+    if (text === shown) { setLeaving(false); return undefined; }
+    setLeaving(true);
+    const t = setTimeout(() => { setShown(text); setLeaving(false); }, quick ? 90 : 170);
+    return () => clearTimeout(t);
+  }, [text, shown, quick]);
+  let i = 0;
+  return (
+    <h1 aria-label={text} className={`${leaving ? 'leaving' : ''} ${shown.length > 15 ? 'long' : ''}`}>
+      {shown.split(' ').map((word, w) => (
+        <span className="word" key={`${shown}-${w}`} aria-hidden="true">
+          {[...word].map((c, k) => <span className="l" key={k} style={{ '--i': i++ }}><span>{c}</span></span>)}
+        </span>
+      ))}
+    </h1>
+  );
+}
+/** One letter of the headline gives under the key you pressed. */
+export function nudge(code) {
+  const ls = document.querySelectorAll('.view.on h1 .l > span');
+  if (!ls.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  ls[(code * 7) % ls.length].animate([{ transform: 'none' }, { transform: 'translateY(.085em)', offset: 0.3 }, { transform: 'none' }], { duration: 210, easing: 'ease-out' });
+}
+
+export const Words = ({ title, children, quick, extra }) => (
+  <div className="words"><Headline quick={quick}>{title}</Headline>{children && <p>{children}</p>}{extra}</div>
+);
 
 export function toneWords(x, y) {
   const a = x < -0.55 ? 'Deep thock' : x < -0.15 ? 'Creamy' : x < 0.2 ? 'Natural' : x < 0.6 ? 'Poppy' : 'Glass clack';
-  const b = y < -0.5 ? 'wrapped in felt' : y < -0.15 ? 'a little muted' : y < 0.25 ? 'in the room' : y < 0.6 ? 'opened up' : 'in a big room';
+  const b = y < -0.5 ? 'Wrapped in felt.' : y < -0.15 ? 'A little muted.' : y < 0.25 ? 'Close to you, in the room.' : y < 0.6 ? 'Opened up.' : 'In a big, open room.';
   return [a, b];
 }
 
-/** Keeps a value in sync with an animation frame, for smooth live numbers. */
-export function useTween(target, speed = 0.18) {
-  const [v, setV] = useState(target);
-  useEffect(() => {
-    let raf;
-    const step = () => {
-      setV((cur) => {
-        const n = cur + (target - cur) * speed;
-        if (Math.abs(n - target) < 0.5) return target;
-        raf = requestAnimationFrame(step);
-        return n;
-      });
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [target, speed]);
-  return v;
+/** Lets the visible screen decide what a touch on the stage does. */
+export function useCast(on, cast, handlers) {
+  useLayoutEffect(() => { if (on) cast.current = handlers; });
 }

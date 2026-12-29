@@ -1,7 +1,5 @@
-import '@fontsource-variable/archivo/wdth.css';
-import '@fontsource-variable/doto/index.css';
+import '@fontsource-variable/mona-sans/wdth.css';
 import './styles.css';
-import './scenes.css';
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
 

@@ -1,6 +1,5 @@
 // The overlay window: hosts the sound engine and draws the island at the top of the screen.
-import '@fontsource-variable/archivo/wdth.css';
-import '@fontsource-variable/doto/index.css';
+import '@fontsource-variable/mona-sans/wdth.css';
 import './overlay.css';
 import { Engine } from '../engine/engine.js';
 import { SWITCH_MAP } from '../engine/switches.js';
@@ -49,8 +48,7 @@ api.on('cfg', (c) => {
   engine.score.set({ enabled: !!c.score?.enabled, instrument: c.score?.instrument, prog: c.score?.prog, key: c.score?.key, blend: c.score?.blend });
   if (c.output !== prev.output) engine.setOutput(c.output);
   const cw = colorway(c.colorway);
-  island.style.setProperty('--accent', cw.vars['--led']);
-  island.style.setProperty('--glow', cw.vars['--led-glow']);
+  for (const k of ['room', 'ink', 'soft', 'accent']) island.style.setProperty(`--${k}`, cw[k]);
   if (!c.island) island.dataset.state = 'idle';
 });
 

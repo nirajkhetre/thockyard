@@ -1,7 +1,7 @@
 {
   "name": "thockyard",
   "productName": "thockyard",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Free, open-source mechanical keyboard sound app for Windows, Linux and macOS. 31 synthesized switches (thock, clack, tactile, clicky), a Forge to build your own, per-app rules, and Mechvibes sound pack support.",
   "keywords": [
     "keyboard-sounds",
@@ -37,8 +37,8 @@
     "dist:win": "vite build && electron-builder --win",
     "dist:linux": "vite build && electron-builder --linux",
     "dist:mac": "vite build && electron-builder --mac",
-    "media": "electron tools/media.js && ffmpeg -y -loglevel error -i docs/media/banner.png -c:v libwebp -quality 88 docs/media/banner.webp && node -e \"require('fs').rmSync('docs/media/banner.png')\"",
-    "gif": "vite build && electron . --shots --gif && ffmpeg -y -loglevel error -f rawvideo -pix_fmt bgra -s 960x623 -r 13 -i shots/gif/frames.bgra -vf \"split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle\" -loop 0 docs/media/demo.gif",
+    "film": "vite build && electron . --shots --film",
+    "media": "node tools/media.js",
     "site:build": "vite build -c vite.site.config.js && node -e \"require('fs').copyFileSync('docs/media/social-preview.jpg', 'site-dist/social-preview.jpg')\"",
     "site:preview": "npm run site:build && vite preview -c vite.site.config.js --port 5198 --strictPort",
     "site:deploy": "node tools/deploy-site.js"
@@ -48,13 +48,13 @@
     "uiohook-napi": "1.5.5"
   },
   "devDependencies": {
-    "@fontsource-variable/archivo": "^5.3.0",
-    "@fontsource-variable/doto": "^5.3.0",
+    "@fontsource-variable/mona-sans": "^6.0.1",
     "@vitejs/plugin-react": "6.3.0",
     "electron": "45.3.2",
     "electron-builder": "26.18.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "three": "^0.188.0",
     "vite": "8.4.0"
   },
   "homepage": "https://github.com/nirajkhetre/thockyard",

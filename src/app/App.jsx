@@ -1,27 +1,24 @@
-import { Fragment, useEffect, useState, useCallback, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { api, IN_APP } from './api.js';
 import { applyColorway } from '../shared/colorways.js';
-import { Logo, Icon } from './art.jsx';
-import { resolve } from './lib.js';
-import Home from './sections/Home.jsx';
-import Library from './sections/Library.jsx';
+import { weatherInk } from '../shared/rooms.js';
+import { Icon, Logo, nudge } from './kit.jsx';
+import { allSwitches, resolve } from './lib.js';
+import Board from './sections/Board.jsx';
+import Switches from './sections/Switches.jsx';
 import Forge from './sections/Forge.jsx';
+import Tone from './sections/Tone.jsx';
 import Weather from './sections/Weather.jsx';
+import More from './sections/More.jsx';
 import Score from './sections/Score.jsx';
 import Rules from './sections/Rules.jsx';
 import Stats from './sections/Stats.jsx';
 import Settings from './sections/Settings.jsx';
 
-export const SECTIONS = [
-  { id: 'board', name: 'Board', icon: Icon.board, C: Home },
-  { id: 'switches', name: 'Switches', icon: Icon.switches, C: Library },
-  { id: 'forge', name: 'Forge', icon: Icon.forge, C: Forge },
-  { id: 'rules', name: 'Rules', icon: Icon.rules, C: Rules },
-  { id: 'stats', name: 'Fingerprint', icon: Icon.stats, C: Stats },
-  { id: 'weather', name: 'Weather', icon: Icon.weather, C: Weather, extra: true },
-  { id: 'score', name: 'Score', icon: Icon.score, C: Score, extra: true },
-  { id: 'settings', name: 'Settings', icon: Icon.settings, C: Settings },
-];
+const TABS = [['board', 'Board'], ['switches', 'Switches'], ['forge', 'Forge'], ['tone', 'Tone'], ['weather', 'Weather'], ['more', 'More']];
+const VIEWS = { board: Board, switches: Switches, forge: Forge, tone: Tone, weather: Weather, more: More, stats: Stats, score: Score, rules: Rules, settings: Settings };
+const SUB = new Set(['stats', 'score', 'rules', 'settings']);
+const REASON = { call: 'On a call', quiet: 'Quiet hours', app: 'Silent in this app', speakers: 'Waiting for headphones', fullscreen: 'Full screen' };
 
 const merge = (a, b) => {
   const out = { ...a };
@@ -33,10 +30,19 @@ export default function App() {
   const [st, setSt] = useState(null);
   const [status, setStatus] = useState({});
   const [live, setLive] = useState({ wpm: 0, flow: 0, typing: false, today: 0 });
-  const [lit, setLit] = useState(() => new Set());
-  const [section, setSection] = useState(() => (location.hash.slice(1) && SECTIONS.some((s) => s.id === location.hash.slice(1)) ? location.hash.slice(1) : 'board'));
+  const [views, setViews] = useState(() => [VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'board']);
+  const [stage, setStage] = useState(null);
+  const [flat, setFlat] = useState(false);
   const [note, setNote] = useState(null);
-  const litRef = useRef(new Set());
+  const canvas = useRef(null);
+  const cast = useRef({});
+  const lastKey = useRef(34);
+  const stageRef = useRef(null);
+  const section = views[0];
+
+  const go = useCallback((id) => { if (VIEWS[id]) setViews(([now]) => (now === id ? [now] : [id, now])); }, []);
+  // The screen you left stays just long enough to go.
+  useEffect(() => { if (views.length < 2) return undefined; const t = setTimeout(() => setViews(([v]) => [v]), 230); return () => clearTimeout(t); }, [views]);
 
   useEffect(() => {
     api.invoke('state').then((s) => { window.__version = s.version; setSt(s.settings); setStatus(s.status); });
@@ -44,95 +50,133 @@ export default function App() {
       api.on('settings', setSt),
       api.on('status', (s) => setStatus({ ...s })),
       api.on('live', setLive),
-      api.on('go', (id) => setSection(id)),
+      api.on('go', go),
       api.on('key', ([code, down]) => {
-        const next = new Set(litRef.current);
-        if (down) next.add(code); else next.delete(code);
-        litRef.current = next;
-        setLit(next);
+        stageRef.current?.key(code, !!down);
+        document.body.classList.toggle('typing', !!down);
+        if (down) { lastKey.current = code; nudge(code); }
       }),
+      api.on('note', () => stageRef.current?.view === 'score' && stageRef.current.wave(lastKey.current, 0.8)),
     ];
-    window.__go = (id) => setSection(id);
-    return () => off.forEach((f) => f());
-  }, []);
-
-  useEffect(() => { if (st) applyColorway(st.colorway); }, [st?.colorway]);
-
-  useEffect(() => {
+    window.__go = go;
     const onKey = (e) => {
-      if ((e.ctrlKey || e.metaKey) && /^[1-8]$/.test(e.key)) { setSection(SECTIONS[+e.key - 1].id); e.preventDefault(); }
+      const t = TABS[+e.key - 1];
+      if ((e.ctrlKey || e.metaKey) && t) { go(t[0]); e.preventDefault(); }
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
+    return () => { off.forEach((f) => f()); window.removeEventListener('keydown', onKey); };
+  }, [go]);
 
-  useEffect(() => { document.querySelector('.main')?.scrollTo({ top: 0 }); }, [section]);
+  // The set is loaded on its own, so words are on screen before the 3D is.
+  const ready = !!st;
+  const latest = useRef(null);
+  latest.current = st;
+  const finish = useRef(null);
+  useEffect(() => {
+    if (!ready) return undefined;
+    let made = null, gone = false;
+    const on = Object.fromEntries(['hover', 'pick', 'cap', 'hero', 'frame'].map((k) => [k, (...a) => cast.current[k]?.(...a)]));
+    import('../stage/stage.js').then(({ createStage }) => createStage(canvas.current, on)).then((s) => {
+      if (gone) return s.dispose();
+      made = stageRef.current = window.__stage = s;
+      const now = latest.current; // settings may have moved on while the 3D loaded
+      finish.current = now.colorway;
+      s.setFinish(now.colorway, { instant: true });
+      s.setLibrary(library(now));
+      s.setCurrent(looks(resolve(now.switchId, now)));
+      s.intro(section);
+      s.start();
+      setStage(s);
+      return undefined;
+    }).catch((e) => { console.warn('No 3D here, showing the plain version.', e); setFlat(true); });
+    const focus = () => made?.setFocus(true), blur = () => made?.setFocus(false);
+    window.addEventListener('focus', focus); window.addEventListener('blur', blur);
+    return () => { gone = true; made?.dispose(); window.removeEventListener('focus', focus); window.removeEventListener('blur', blur); };
+  }, [ready]);
 
-  const set = useCallback((patch) => {
-    setSt((s) => merge(s, patch));
-    api.send('set', patch);
-  }, []);
+  const kind = section === 'weather' ? st?.weather.kind : null;
+  useLayoutEffect(() => { if (st) applyColorway(st.colorway, weatherInk(kind)); }, [st?.colorway, kind]);
+  useEffect(() => {
+    if (!stage || finish.current === st.colorway) return;
+    finish.current = st.colorway;
+    stage.setFinish(st.colorway, { from: { x: 8, z: 3 } });
+  }, [stage, st?.colorway]);
+  const lib = st && [st.forged, st.packs];
+  useEffect(() => { if (stage && st) stage.setLibrary(library(st)); }, [stage, ...(lib || [null, null])]);
+  const playing = useRef(null);
+  useEffect(() => {
+    if (!stage || !st) return;
+    stage.setCurrent(looks(resolve(st.switchId, st)));
+    if (playing.current && playing.current !== st.switchId) stage.roll();
+    playing.current = st.switchId;
+  }, [stage, st?.switchId, lib?.[0]]);
+  useEffect(() => { stage?.setFlow(live.flow / 100); }, [stage, live.flow]);
 
-  const toast = useCallback((text) => {
-    setNote(text);
-    clearTimeout(window.__noteT);
-    window.__noteT = setTimeout(() => setNote(null), 2400);
-  }, []);
+  const set = useCallback((patch) => { setSt((s) => merge(s, patch)); api.send('set', patch); }, []);
+  const toast = useCallback((text) => setNote({ text, id: Math.random() }), []);
+  useEffect(() => { if (!note) return undefined; const t = setTimeout(() => setNote(null), 2500); return () => clearTimeout(t); }, [note]);
 
-  if (!st) return <div className="mat" />;
-  const cur = resolve(st.switchId, st);
-  const Sec = SECTIONS.find((s) => s.id === section)?.C || Home;
-  const on = st.enabled && !status.hushed;
   const isMac = api.platform === 'darwin';
+  const tab = SUB.has(section) ? 'more' : section;
+  const state = !st ? null : status.hushed ? 'Hushed' : !st.enabled ? 'Off' : REASON[status.situation?.reason];
+  const props = st && { s: st, set, status, live, cur: resolve(st.switchId, st), toast, go, stage, cast, flat };
 
   return (
-    <>
-      <div className="mat" />
-      <div className="shell">
-        <header className={`titlebar ${isMac ? 'mac' : ''}`}>
-          <div className="brand"><Logo size={32} down={lit.size > 0} /><span className="word">thockyard</span></div>
-          <div className="now-chip oled nodrag" style={{ '--stem': cur.color }}>
-            <span className="dot" />
-            <span><b>{cur.name}</b></span>
-            <span className="mono">{live.wpm} wpm</span>
-            <span className={`state ${on ? '' : 'off'}`}>{status.hushed ? 'hushed' : st.enabled ? reasonWord(status.situation?.reason) : 'off'}</span>
-          </div>
-          {IN_APP && !isMac && (
-            <div className="winctl">
-              <button onClick={() => api.send('win', 'min')} aria-label="Minimize"><Icon.min /></button>
-              <button onClick={() => api.send('win', 'max')} aria-label="Maximize"><Icon.max /></button>
-              <button className="x" onClick={() => api.send('win', 'close')} aria-label="Close to tray"><Icon.close /></button>
-            </div>
-          )}
-          {(!IN_APP || isMac) && <div style={{ width: 20 }} />}
-        </header>
-
-        <nav className="rail">
-          {SECTIONS.map((s, i) => {
-            const I = s.icon;
-            return (<Fragment key={s.id}>
-              {s.extra && !SECTIONS[i - 1].extra && <div className="rail-label">Extras</div>}
-              <button className={`navkey ${section === s.id ? 'on' : ''}`} onClick={() => setSection(s.id)}>
-                <I /><span className="name">{s.name}</span><span className="legend">{isMac ? '⌘' : '^'}{i + 1}</span>
-              </button>
-            </Fragment>);
-          })}
-          <div className="spacer" />
-          <div className="rail-now">
-            <div className="eyebrow">Hush anywhere</div>
-            <div className="combo"><span className="kbd">{isMac ? '⌘' : 'Ctrl'}</span><span className="kbd">{isMac ? '⌥' : 'Alt'}</span><span className="kbd">K</span></div>
-          </div>
-        </nav>
-
-        <main className="main">
-          <Sec key={section} s={st} set={set} status={status} live={live} lit={lit} cur={cur} toast={toast} go={setSection} />
-        </main>
-      </div>
-      {note && <div className="toast-msg oled">{note}</div>}
-    </>
+    <div className={`${SUB.has(section) ? 'sub' : ''} ${flat ? 'flat' : ''}`}>
+      {!flat && <canvas id="stage" ref={canvas} aria-hidden="true" />}
+      <header className={isMac ? 'mac' : ''}>
+        <div className="brand"><Logo />thockyard</div>
+        <Tabs tab={tab} go={go} />
+        <div className="win">
+          {state && <span className="state" key={state}>{state}</span>}
+          {IN_APP && !isMac && (<>
+            <button onClick={() => api.send('win', 'min')} aria-label="Minimize"><Icon.min /></button>
+            <button onClick={() => api.send('win', 'max')} aria-label="Maximize"><Icon.max /></button>
+            <button onClick={() => api.send('win', 'close')} aria-label="Close to tray"><Icon.close /></button>
+          </>)}
+        </div>
+      </header>
+      {SUB.has(section) && <button className="backto" onClick={() => go('more')}><Icon.back />More</button>}
+      {st && views.map((id, i) => {
+        const V = VIEWS[id];
+        return <main key={id} className={`view ${id} ${i ? 'out' : 'on'}`} aria-hidden={i > 0}><V {...props} on={i === 0} /></main>;
+      })}
+      {st && section === 'board' && <Banners status={status} />}
+      {note && <div className="toast" role="status" key={note.id}>{note.text}</div>}
+    </div>
   );
 }
 
-function reasonWord(r) {
-  return { call: 'on a call', quiet: 'quiet hours', app: 'app: silent', speakers: 'speakers', fullscreen: 'full screen', 'app-switch': 'app switch', self: 'playing' }[r] || 'playing';
+const looks = (x) => ({ color: x.color, housing: x.parts?.housing || (x.kind === 'note' ? 'pc' : 'pom') });
+const library = (s) => allSwitches(s).map((x) => ({ id: x.id, ...looks(x) }));
+
+function Tabs({ tab, go }) {
+  const nav = useRef(null);
+  const [line, setLine] = useState({ x: 0, w: 0 });
+  useLayoutEffect(() => {
+    const measure = () => { const b = nav.current.querySelector('[aria-current=page]'); if (b) setLine({ x: b.offsetLeft + 16, w: b.offsetWidth - 32 }); };
+    measure();
+    document.fonts?.ready.then(measure);
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [tab]);
+  return (
+    <nav ref={nav}>
+      {TABS.map(([id, name]) => <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => go(id)}>{name}</button>)}
+      <i style={{ width: line.w, transform: `translateX(${line.x}px)` }} />
+    </nav>
+  );
+}
+
+function Banners({ status }) {
+  const text = status.needsPermission ? 'macOS needs your OK before thockyard can hear keys in other apps.'
+    : status.backend === 'x11-on-wayland' ? <>On Wayland, thockyard only hears X11 apps. To hear every app, run <code>sudo usermod -aG input $USER</code>, then log out and back in.</>
+      : status.inputError ? `Keyboard input could not start: ${status.inputError}` : null;
+  if (!text) return null;
+  return (
+    <div className="banner" style={{ position: 'fixed', top: 72 }} role="alert">
+      <p>{text}</p>
+      {status.needsPermission && <button className="main" onClick={() => api.invoke('permission')}>Open settings</button>}
+    </div>
+  );
 }
