@@ -8,20 +8,20 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/nirajkhetre/thockyard/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/nirajkhetre/thockyard?include_prereleases&style=flat-square&color=ffb23e&labelColor=1c1e22"></a>
-  <a href="https://github.com/nirajkhetre/thockyard/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/nirajkhetre/thockyard/total?style=flat-square&color=ffb23e&labelColor=1c1e22"></a>
-  <img alt="Windows, Linux, macOS" src="https://img.shields.io/badge/Windows%20%C2%B7%20Linux%20%C2%B7%20macOS-1c1e22?style=flat-square">
-  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/nirajkhetre/thockyard?style=flat-square&color=ffb23e&labelColor=1c1e22"></a>
+  <a href="https://github.com/nirajkhetre/thockyard/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/nirajkhetre/thockyard?include_prereleases&style=flat-square&color=f0d28a&labelColor=251b07"></a>
+  <a href="https://github.com/nirajkhetre/thockyard/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/nirajkhetre/thockyard/total?style=flat-square&color=f0d28a&labelColor=251b07"></a>
+  <img alt="Windows, Linux, macOS" src="https://img.shields.io/badge/Windows%20%C2%B7%20Linux%20%C2%B7%20macOS-251b07?style=flat-square">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/nirajkhetre/thockyard?style=flat-square&color=f0d28a&labelColor=251b07"></a>
 </p>
 
 <p align="center">
   <a href="https://github.com/nirajkhetre/thockyard/releases/latest"><b>Download</b></a> ·
-  <a href="https://nirajkhetre.github.io/thockyard/"><b>Hear it in your browser</b></a> ·
+  <a href="https://nirajkhetre.github.io/thockyard/"><b>Try it in your browser</b></a> ·
   <a href="#faq">FAQ</a> ·
   <a href="CONTRIBUTING.md">Contribute a switch</a>
 </p>
 
-<p align="center"><img src="docs/media/demo.gif" alt="thockyard typing demo: the dot-matrix display counts words per minute while the switch diagram presses down with every key, then the switch changes from Butterscotch to Deep Cocoa" width="860"></p>
+<p align="center"><a href="https://nirajkhetre.github.io/thockyard/"><img src="docs/media/demo.webp" alt="thockyard in use: keys going down on a butter-yellow keyboard, the board turning blue key by key, its switches laid out in rows, a switch pulled apart in the Forge, a keycap turning to glass, and rain falling around the keyboard" width="860"></a></p>
 
 ## Why thockyard
 
@@ -36,47 +36,55 @@ Typing on a laptop or a membrane keyboard doesn't have to sound flat. thockyard 
 
 ### 31 mechanical switches
 
-<img src="docs/media/switches.webp" alt="The thockyard switch library laid out like a switch tester: Butterscotch, Deep Cocoa, Marble Run, Ink and Brass, Cloud Nine and more" width="100%">
+<img src="docs/media/switches.webp" alt="All of thockyard's switches laid out in rows: cream, brown, clear, black, purple, teal, red, blue and more" width="100%">
 
-Signature thock builds, linears, tactiles, clickies, silent switches and vintage boards: a buckling spring, a beam spring, a rubber dome, and a typewriter whose return key rings the bell. Press and hold any switch in the tester to hear it go down and come back up.
+Signature thock builds, linears, tactiles, clickies, silent switches and vintage boards: a buckling spring, a beam spring, a rubber dome, and a typewriter whose return key rings the bell. Press and hold any switch to hear it go down and come back up.
 
 ### The Forge: build a switch from real parts
 
-<img src="docs/media/forge-navy.webp" alt="The Forge: choose stem, housing, plate, mount, case, keycaps and profile, with a labelled exploded diagram of the switch" width="100%">
+<img src="docs/media/forge.webp" alt="The Forge: a switch pulled apart into keycap, housing, stem, spring, plate, foam and case, next to the list of parts you can change" width="100%">
 
 Eight parts and three sliders, each pushing the sound the way it would on a real board: POM stems are creamy, PC plates are deep, brass is sharp, foam tightens, lube removes scratch and spring ping. Save it to your library, share it as a one-line code, or export it as a Mechvibes pack.
 
-### Sound that knows where you are
+### Tone: from thock to clack
 
-<img src="docs/media/rules.webp" alt="Rules: call detection, quiet hours, a different switch per app, full-screen apps and headphones-only mode" width="100%">
+<img src="docs/media/tone.webp" alt="Tone: one large glass keycap floating between the words Thock, Clack, Open and Felt" width="100%">
+
+Drag one keycap. Left is deep, right is sharp, up opens the sound, down wraps it in felt, and a slider sets the room from booth to hall. The keycap changes material as the sound does.
+
+### Weather that keeps up with you
+
+<img src="docs/media/weather.webp" alt="Weather: the keyboard standing in the rain, with rings spreading on the wet floor" width="100%">
+
+Rain, ocean, fire, night, vinyl and brown noise, all generated. They follow your pace: the rain gets heavier while you sprint and eases off when you stop to think.
+
+### Rules: it knows when to hush
+
+<img src="docs/media/rules.webp" alt="Rules: softer on calls, full-screen apps, quiet hours and headphones only" width="100%">
 
 - **On a call?** thockyard notices when another app opens the microphone and plays softer or goes silent until the call ends.
 - **A switch per app:** something crisp in your editor, something soft in your notes, nothing at all in Figma.
 - **Quiet hours**, **step aside for full-screen games and films**, and **headphones only**.
-- **Spatial audio:** left-hand keys play on the left and right-hand keys on the right. Mouse clicks play where your cursor is.
-- **Tone pad:** drag one dot between thock and clack and between felt and open, plus a room from booth to hall.
 - **Hush anywhere** with <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>K</kbd>. Cycle favourites with <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>]</kbd> and <kbd>[</kbd>. On a Mac, use <kbd>⌘</kbd>+<kbd>⌥</kbd>.
 
 ### Fingerprint: how you type
 
-<img src="docs/media/fingerprint.webp" alt="Fingerprint: today's key presses and top speed in a sentence, and a heatmap of the keys you use most" width="100%">
+<img src="docs/media/fingerprint.webp" alt="Fingerprint: keycaps rising from the keyboard, the most used keys standing tallest" width="100%">
 
-Key presses, top speed, time in the zone, a heatmap of your keyboard and your day hour by hour. thockyard counts *which* keys and *how often*, never what you typed.
+The keys you use most stand tallest. See your day hour by hour, or the last two weeks. thockyard counts *which* keys and *how often*, never what you typed.
 
-### Extras
+### Eight colours
 
-<img src="docs/media/weather.webp" alt="Living weather: rain, ocean, fire, night, vinyl and brown noise soundscapes" width="100%">
+<img src="docs/media/colours.webp" alt="The keyboard in all eight colours: Butter, Blush, Lilac, Glacier, Matcha, Chalk, Midnight and Onyx" width="100%">
 
-- **Living weather:** rain, ocean, fire, night, vinyl and brown noise, all generated. They follow your pace: the rain gets heavier while you sprint and eases off when you stop to think.
+Butter, Blush, Lilac, Glacier, Matcha, Chalk, Midnight and Onyx. The keycaps swap one by one and the whole room follows.
+
+### And also
+
+- **Spatial audio:** left-hand keys play on the left and right-hand keys on the right. Mouse clicks play where your cursor is.
 - **Score:** a soft chord follows your typing and every key plays a note that fits it.
 - **Just for fun:** ten tuned toys (marimba, kalimba, pixel, bubble...) on their own shelf, for when you want your keyboard to be an instrument.
 - **The island:** an optional pill at the top of the screen showing your speed while you type. Off by default.
-
-### Six case finishes
-
-<img src="docs/media/finishes.webp" alt="Case finishes: Graphite, Silver, E-White, Navy and Brass, Lilac and Moss" width="100%">
-
-The app is drawn as a keyboard case on a desk mat, with anodized panels, sculpted keycaps, a dot-matrix display and a rotary volume knob. Pick Graphite, Silver, E-White, Navy & Brass, Lilac or Moss.
 
 ## Download
 
@@ -84,9 +92,9 @@ Get the installer for your system from **[Releases](https://github.com/nirajkhet
 
 | System | File | First launch |
 |---|---|---|
-| **Windows** 10 and 11 | `thockyard-setup-0.1.0-x64.exe`, or the portable `thockyard-portable-0.1.0.exe` | The build isn't code-signed yet, so SmartScreen asks once: **More info → Run anyway**. |
-| **Linux** | Installers (`.AppImage`, `.deb`, `.rpm`) come in the next release. For now, [build from source](#build-from-source). | Works on X11 out of the box. On Wayland, see the FAQ. |
-| **macOS** 12+ | A `.dmg` comes in the next release. For now, [build from source](#build-from-source). | Allow thockyard in **System Settings → Privacy & Security → Accessibility** so it can hear keys in other apps. |
+| **Windows** 10 and 11 | `thockyard-setup-0.2.0-x64.exe`, or the portable `thockyard-portable-0.2.0.exe` | The build isn't code-signed yet, so SmartScreen asks once: **More info → Run anyway**. |
+| **Linux** | No installer yet: [build from source](#build-from-source), it takes a few minutes. | Works on X11 out of the box. On Wayland, see the FAQ. |
+| **macOS** 12+ | No installer yet: [build from source](#build-from-source), it takes a few minutes. | Allow thockyard in **System Settings → Privacy & Security → Accessibility** so it can hear keys in other apps. |
 
 thockyard lives in the tray (the menu bar on a Mac). Closing the window keeps the sound playing; quit from the tray menu.
 
@@ -109,7 +117,7 @@ Yes, that's the point. Any keyboard, any layout. The sound comes from your speak
 
 <details><summary><b>Can I use Mechvibes sound packs?</b></summary>
 
-Yes. Settings → Sound packs → Import, then pick the folder with the pack's `config.json`. Single-file and multi-file packs both work, including key-up sounds.
+Yes. Switches → Add a Mechvibes pack, then pick the folder with the pack's `config.json`. Single-file and multi-file packs both work, including key-up sounds.
 </details>
 
 <details><summary><b>Does it work on Linux Wayland?</b></summary>
@@ -119,7 +127,7 @@ Yes, with one step. Wayland doesn't let apps listen to the keyboard globally, so
 
 <details><summary><b>How heavy is it?</b></summary>
 
-With the window closed, about 150 MB of memory on Windows and almost no CPU while you're not typing. Each switch is synthesized once when you pick it, then played from memory.
+With the window closed, about 110 to 140 MB of memory on Windows and almost no CPU while you're not typing. Each switch is synthesized once when you pick it, then played from memory. The 3D keyboard is only drawn while the window is open, and it rests about 15 seconds after you stop using it.
 </details>
 
 <details><summary><b>How is this different from Mechvibes or Klack?</b></summary>
@@ -144,7 +152,8 @@ npm start
 | `npm run dev` | The UI in a browser at localhost:5199, with a mock backend that runs the real sound engine in the page. |
 | `npm test` | Render every switch and check it: no silence, NaNs or clipping, the right loudness and brightness, and keystrokes that die away like real ones instead of ringing. |
 | `npm run shots` | Run the app muted, type through the real input pipeline, confirm the engine made sound, and screenshot every page into `shots/`. |
-| `npm run gif` / `npm run media` | Rebuild the README demo GIF, banner and social preview (needs ffmpeg). |
+| `npm run film` | Record the README demo from the running app (needs ffmpeg). |
+| `npm run media` | Turn `shots/` into the pictures the README and the website use (needs ffmpeg). |
 | `npm run dist:win` · `dist:linux` · `dist:mac` | Installers into `release/`. Pushing a `v*` tag builds all three on GitHub Actions. |
 
 <details><summary><b>How it fits together</b></summary>
@@ -160,8 +169,9 @@ src/engine/switches.js  the switch library
 src/engine/engine.js    Web Audio playback: voices, tone, room, spatial, limiter
 src/engine/ambience.js  living weather          src/engine/score.js  the music layer
 src/overlay/            the always-on window: sound engine and island
+src/stage/              the 3D keyboard: every shape and material is made in code (three.js)
 src/app/                the app UI (React)
-site/                   the website (GitHub Pages), with an in-browser sound tester
+site/                   the website (GitHub Pages), running the same stage and sound engine
 ```
 </details>
 
@@ -171,6 +181,7 @@ New switches are the easiest place to start: a switch is about ten lines of part
 
 ## Roadmap
 
+- Installers for Linux and macOS
 - Code-signed builds for Windows and macOS
 - Call detection on macOS
 - A typing test with your forged switches
@@ -179,4 +190,4 @@ New switches are the easiest place to start: a switch is about ten lines of part
 
 ## License
 
-[MIT](LICENSE). Fonts: [Archivo](https://fonts.google.com/specimen/Archivo) and [Doto](https://fonts.google.com/specimen/Doto), both under the SIL Open Font License.
+[MIT](LICENSE). Font: [Mona Sans](https://github.com/github/mona-sans), under the SIL Open Font License. 3D: [three.js](https://threejs.org), MIT.

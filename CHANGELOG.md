@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0
+
+A new app to look at. Every switch sounds the same as before.
+
+- One 3D keyboard runs through the whole app. Its keys go down as you type, its switches come out for you to try, one of them comes apart in the Forge, and it stands in the rain.
+- Eight colours instead of six finishes: Butter, Blush, Lilac, Glacier, Matcha, Chalk, Midnight and Onyx. Your old finish moves to the closest one, and Graphite moves to Butter.
+- Tone has a page of its own: drag one keycap between thock, clack, open and felt.
+- Fingerprint raises your most used keys out of the keyboard, by key, by hour or over two weeks.
+- Score, Rules, Fingerprint and Settings live under More.
+- New icon, new type, and an island and toasts that match.
+- The keyboard rests when you leave it alone, so an open window costs next to nothing.
+- The website is the app itself: type on it, pull a switch apart, change the weather.
+
 ## 0.1.0
 
 The first public release.
