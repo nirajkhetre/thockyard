@@ -19,7 +19,6 @@ ff(...COLORWAYS.flatMap((c) => ['-i', shot(`colour-${c.id}.png`)]), '-filter_com
   `${COLORWAYS.map((_, i) => `[${i}]scale=${W}:${H}:flags=lanczos[c${i}]`).join(';')};${COLORWAYS.map((_, i) => `[c${i}]`).join('')}xstack=inputs=${n}:layout=${COLORWAYS.map((_, i) => `${(i % 4) * W}_${Math.floor(i / 4) * H}`).join('|')}`,
   '-c:v', 'libwebp', '-quality', '86', out('colours.webp'));
 
-// the film takes a few minutes, so only when it is new
-const age = (f) => fs.statSync(f, { throwIfNoEntry: false })?.mtimeMs || 0;
-if (age(shot('film.mp4')) > age(out('demo.webp'))) ff('-i', shot('film.mp4'), '-vf', 'fps=20,scale=860:-2:flags=lanczos', '-c:v', 'libwebp_anim', '-quality', '62', '-compression_level', '6', '-loop', '0', out('demo.webp'));
+// Every frame whole (libwebp, not libwebp_anim): patching frames together leaves blocks behind when the room changes colour.
+if (fs.existsSync(shot('film.mp4'))) ff('-i', shot('film.mp4'), '-vf', 'fps=20,scale=860:-2:flags=lanczos', '-c:v', 'libwebp', '-quality', '50', '-loop', '0', out('demo.webp'));
 for (const f of fs.readdirSync(out(''))) console.log(f, Math.round(fs.statSync(out(f)).size / 1024), 'kB');
